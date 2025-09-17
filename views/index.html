@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>URL Shortener - MAURO</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 800px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, #ffd700, #ffed4e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+
+        .api-info {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 30px 0;
+            text-align: left;
+        }
+
+        .endpoint {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .endpoint strong {
+            color: #ffd700;
+        }
+
+        .test-section {
+            margin-top: 30px;
+        }
+
+        .url-form {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 30px;
+            margin: 20px 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+        }
+
+        .submit-btn {
+            background: linear-gradient(45deg, #ff6b6b, #ee5a52);
+            border: none;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .test-button {
+            background: linear-gradient(45deg, #4ecdc4, #44a08d);
+            border: none;
+            color: white;
+            padding: 12px 25px;
+            margin: 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .test-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .result {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 10px;
+            padding: 20px;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            text-align: left;
+            max-width: 100%;
+            overflow-x: auto;
+            display: none;
+        }
+
+        .success {
+            border-left: 4px solid #4caf50;
+        }
+
+        .error {
+            border-left: 4px solid #f44336;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔗 MAURO</h1>
+        <p class="subtitle">URL Shortener Microservice</p>
+        
+        <div class="api-info">
+            <h2>📡 API Documentation:</h2>
+            
+            <div class="endpoint">
+                <strong>POST /api/shorturl</strong><br>
+                Create a short URL from a long URL
+            </div>
+            
+            <div class="endpoint">
+                <strong>GET /api/shorturl/&lt;short_url&gt;</strong><br>
+                Redirect to the original URL
+            </div>
+            
+            <div class="endpoint">
+                <strong>Request Format:</strong><br>
+                <code>{ "url": "https://www.example.com" }</code>
+            </div>
+            
+            <div class="endpoint">
+                <strong>Response Format:</strong><br>
+                <code>{ "original_url": "https://www.example.com", "short_url": 1 }</code>
+            </div>
+        </div>
+        
+        <div class="url-form">
+            <h3>🧪 Test the URL Shortener:</h3>
+            <form id="urlForm">
+                <div class="form-group">
+                    <label for="urlInput">Enter a URL to shorten:</label>
+                    <input type="url" id="urlInput" name="url" 
+                           placeholder="https://www.example.com" required>
+                </div>
+                <button type="submit" class="submit-btn">Shorten URL</button>
+            </form>
+        </div>
+
+        <div id="result" class="result">
+            <h4>📊 Result:</h4>
+            <pre id="result-content"></pre>
+        </div>
+        
+        <div class="test-section">
+            <h3>🔍 Debug:</h3>
+            <a href="/api/test" class="test-button">View Database</a>
+        </div>
+        
+        <div class="footer">
+            <p>🚀 Built by <strong>MAURO</strong> for freeCodeCamp</p>
+            <p>🔗 Creates short URLs and redirects</p>
+            <p>💻 View source on GitHub</p>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlForm = document.getElementById('urlForm');
+            const resultDiv = document.getElementById('result');
+            const resultContent = document.getElementById('result-content');
+            
+            urlForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const formData = new FormData(urlForm);
+                const url = formData.get('url');
+                
+                try {
+                    const response = await fetch('/api/shorturl', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/x-www-form-urlencoded',
+                        },
+                        body: `url=${encodeURIComponent(url)}`
+                    });
+                    
+                    const data = await response.json();
+                    
+                    resultContent.textContent = JSON.stringify(data, null, 2);
+                    resultDiv.style.display = 'block';
+                    
+                    if (data.error) {
+                        resultDiv.className = 'result error';
+                    } else {
+                        resultDiv.className = 'result success';
+                        
+                        // Add clickable link if successful
+                        const shortUrl = data.short_url;
+                        const clickableLink = document.createElement('div');
+                        clickableLink.innerHTML = `
+                            <br><strong>Test the redirect:</strong><br>
+                            <a href="/api/shorturl/${shortUrl}" target="_blank" style="color: #ffd700;">
+                                ${window.location.origin}/api/shorturl/${shortUrl}
+                            </a>
+                        `;
+                        resultDiv.appendChild(clickableLink);
+                    }
+                    
+                    // Scroll to result
+                    resultDiv.scrollIntoView({ behavior: 'smooth' });
+                    
+                } catch (error) {
+                    resultContent.textContent = 'Error: ' + error.message;
+                    resultDiv.className = 'result error';
+                    resultDiv.style.display = 'block';
+                }
+            });
+            
+            // Add visual feedback for buttons
+            const buttons = document.querySelectorAll('.test-button');
+            buttons.forEach(button => {
+                button.addEventListener('click', (e) => {
+                    button.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        button.style.transform = '';
+                    }, 150);
+                });
+            });
+            
+            console.log('🚀 MAURO\'s URL Shortener Frontend Loaded!');
+        });
+    </script>
+</body>
+</html>
